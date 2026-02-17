@@ -1,0 +1,26 @@
+from sklearn.metrics import accuracy_score, r2_score, recall_score, precision_score
+import pandas as pd
+from sklearn.neural_network import MLPClassifier
+from sklearn.model_selection import train_test_split
+
+df = pd.read_csv('data/hd_data.csv')
+#Converting string labels into binary labels for classification
+df['Heart Disease Numeric'] = df['Heart Disease'].replace({'Absence': 0, 'Presence': 1})
+
+X_class = df[['Age', 'BP', 'Cholesterol', 'Max HR']]
+y_class = df['Heart Disease Numeric']
+X_train_c, X_test_c, y_train_c, y_test_c = train_test_split(X_class, y_class, test_size=0.3, random_state=42)
+
+clf = MLPClassifier(hidden_layer_sizes=(50, 25), activation='relu', solver='adam',
+                    max_iter=2000, random_state=42)
+clf.fit(X_train_c, y_train_c)
+
+y_pred_class = clf.predict(X_test_c)
+
+accuracy = accuracy_score(y_test_c, y_pred_class)
+recall = recall_score(y_test_c, y_pred_class)
+precision = precision_score(y_test_c, y_pred_class)
+
+print("Classification accuracy:", accuracy)
+print("Classification recall:", recall)
+print("Classification precision:", precision)
